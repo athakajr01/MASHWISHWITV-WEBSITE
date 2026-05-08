@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Wrench, AlertTriangle, Info, PlayCircle, X, BookOpen, Fingerprint, BellRing } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import packagingImg from '../assets/WhatsApp Image15.jpeg';
 import feedImg from '../assets/WhatsApp Image14.jpeg';
 import pidImg from '../assets/WhatsApp Image .16.jpeg';
@@ -34,7 +35,7 @@ export default function ServicePage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
     { id: 'iLV-K3QAAEk', title: 'Behind the Scenes', category: 'other', tags: ['bts'] },
   ];
 
-  const CHANNEL_ID = 'UCHVmfATbmziZM6QHcQpr0Sw';
+  const CHANNEL_ID = import.meta.env.VITE_YOUTUBE_CHANNEL_ID || 'UCHVmfATbmziZM6QHcQpr0Sw';
   const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY;
 
   useEffect(() => {
@@ -53,8 +54,8 @@ export default function ServicePage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
         });
       }, 15000);
 
-      if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE') {
-        console.warn('YouTube API Key is missing or placeholder. Using fallback data.');
+      if (!API_KEY) {
+        console.warn('YouTube API Key is missing. Using fallback data.');
         setVideos(onlineTVVideos);
         setLoading(false);
         return;
@@ -397,17 +398,48 @@ export default function ServicePage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
     setFormStatus('idle');
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const target = e.target as HTMLFormElement;
+    const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || '';
+    const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
+    const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
+
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+      alert(lang === 'en' ? 'EmailJS not configured. Please use the Contact Page for WhatsApp or configure keys.' : 'EmailJS haijawekwa. Tafadhali tumia ukurasa wa Mawasiliano kwa WhatsApp au weka vitambulisho.');
+      return;
+    }
+
     setFormStatus('sending');
-    // Simulate API call
-    setTimeout(() => {
+
+    const formData = new FormData(target);
+    const data = {
+      from_name: formData.get('name'),
+      from_email: formData.get('email'),
+      phone: formData.get('phone'),
+      subject: `Quick Request: ${selectedService}`,
+      message: formData.get('message'),
+      to_name: 'MASHWISHWI TV Admin'
+    };
+
+    emailjs.send(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      data,
+      EMAILJS_PUBLIC_KEY
+    )
+    .then(() => {
       setFormStatus('success');
       setTimeout(() => {
         setIsQuickRequestOpen(false);
         setFormStatus('idle');
       }, 3000);
-    }, 1500);
+    })
+    .catch((err) => {
+      console.error('EmailJS Error:', err);
+      alert('Failed to send request. Please try again or use WhatsApp.');
+      setFormStatus('idle');
+    });
   };
 
   const servicesList = [
@@ -492,21 +524,22 @@ export default function ServicePage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
               <form onSubmit={handleFormSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#444', marginBottom: '0.5rem' }}>{t.formName}</label>
-                  <input required type="text" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="John Doe" />
+                  <input required name="name" type="text" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="John Doe" />
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#444', marginBottom: '0.5rem' }}>{t.formEmail}</label>
-                    <input required type="email" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="john@example.com" />
+                    <input required name="email" type="email" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="john@example.com" />
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#444', marginBottom: '0.5rem' }}>{t.formPhone}</label>
-                    <input required type="tel" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="+255..." />
+                    <input required name="phone" type="tel" style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem' }} placeholder="+255..." />
                   </div>
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#444', marginBottom: '0.5rem' }}>{t.formService}</label>
                   <select 
+                    name="service"
                     value={selectedService} 
                     onChange={(e) => setSelectedService(e.target.value)}
                     style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem', background: '#fff' }}
@@ -518,7 +551,7 @@ export default function ServicePage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', color: '#444', marginBottom: '0.5rem' }}>{t.formMessage}</label>
-                  <textarea rows={3} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem', resize: 'none' }}></textarea>
+                  <textarea name="message" rows={3} style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '0.8rem', border: '1px solid #ddd', fontSize: '1rem', resize: 'none' }}></textarea>
                 </div>
                 <button 
                   disabled={formStatus === 'sending'}

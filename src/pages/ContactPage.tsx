@@ -95,10 +95,10 @@ export default function ContactPage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
 
   const t = content[lang];
 
-  // Replace these with real EmailJS credentials from your dashboard
-  const EMAILJS_SERVICE_ID = 'service_id'; // e.g., 'service_gmail'
-  const EMAILJS_TEMPLATE_ID = 'template_id'; // e.g., 'template_contact'
-  const EMAILJS_PUBLIC_KEY = 'public_key'; // e.g., 'user_xxxx'
+  // EmailJS configuration from environment variables
+  const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || '';
+  const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '';
+  const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '';
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -131,7 +131,7 @@ export default function ContactPage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
     }
 
     // If EmailJS keys are not configured, show a helpful message
-    if (EMAILJS_PUBLIC_KEY === 'public_key') {
+    if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
       setFeedback({ 
         message: t.emailjsError, 
         type: 'error' 
@@ -199,7 +199,7 @@ export default function ContactPage({ lang = 'en' }: { lang?: 'en' | 'sw' }) {
           </div>
           <div className="info-item" style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.8rem' }}>
             <i className="bx bxs-envelope" style={{ fontSize: '2rem', color: 'var(--main-color)', minWidth: '40px' }}></i>
-            <div><h4 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '.3rem' }}>{t.email}</h4><p style={{ fontSize: '15px', color: '#555', lineHeight: '1.6' }}>athumankasele@gmail.com</p></div>
+            <div><h4 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '.3rem' }}>{t.email}</h4><p style={{ fontSize: '15px', color: '#555', lineHeight: '1.6' }}>mashwishwitv1@gmail.com</p></div>
           </div>
           <div className="info-item" style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.8rem' }}>
             <i className="bx bxs-location-plus" style={{ fontSize: '2rem', color: 'var(--main-color)', minWidth: '40px' }}></i>
